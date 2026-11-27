@@ -1,0 +1,467 @@
+% Report section. Requires amsmath, amssymb and mathrsfs.
+% Bibliographic keys are defined in local_volatility_references.bib.
+\section{Delta sensitivity and hedging in the local-volatility framework}
+\label{sec:lv-delta-hedging}
+
+\subsection{The exogenous implied volatility dynamics and the reported delta}
+\label{sec:lv-reported-delta}
+
+At a given valuation date $t$, let $s$ denote the observed spot and let
+$\Sigma$ denote the fitted market-implied volatility surface, expressed in
+absolute maturity and strike coordinates $(T,K)$. The local-volatility
+implementation consists of a pricing model calibrated to this surface by
+Dupire's construction \cite{Dupire1994}, supplemented by an externally
+prescribed rule for updating the surface following a movement of the spot.
+The two components play distinct roles: the former specifies the dynamics
+used for pricing conditional on current market inputs, whereas the latter
+specifies how those inputs are modified for risk calculations.
+
+For clarity, we work between cash-dividend dates, with deterministic
+interest-rate and carry inputs $r$ and $q$, held fixed under the spot
+perturbation. Write $a(u,x)=\sigma_{\mathrm{loc}}^2(u,x)$ for the local-variance
+coefficient, in absolute underlying-price coordinates. The calibrated
+pricing dynamics are
+\begin{equation}
+ dX_u=(r_u-q_u)X_u\,du+X_u\sqrt{a(u,X_u)}\,dW_u^{\mathbb Q},
+ \qquad X_t=s.
+\end{equation}
+For a European payoff $\Phi(X_{T_*})$, define the pricing functional
+\begin{equation}
+ \mathcal P(t,s;a)=\mathbb E^{\mathbb Q,a}_{t,s}
+ \left[e^{-\int_t^{T_*}r_u\,du}\Phi(X_{T_*})\right].
+\end{equation}
+The arguments below extend to path-dependent claims by including their
+relevant contractual state variables, which are suppressed in the notation.
+
+Let $\mathcal D_t$ denote the calibration operator, such that
+\begin{equation}
+ a=\mathcal D_t(s,\Sigma),\qquad
+ P(t,s,\Sigma)=\mathcal P(t,s;\mathcal D_t(s,\Sigma)).
+ \label{eq:lv-composed-price}
+\end{equation}
+In the idealised continuous-carry setting, if $C(T,K)$ is the call-price
+surface corresponding to $(s,\Sigma)$, Dupire's formula reads
+\begin{equation}
+ a(T,K)=\frac{2\{C_T+(r_T-q_T)KC_K+q_TC\}}{K^2 C_{KK}}.
+ \label{eq:lv-dupire}
+\end{equation}
+We assume that the relevant surfaces are admissible, that the calibration
+is exact in the theoretical analysis and that the pricing and calibration
+maps possess the directional derivatives used below. In the presence of
+deterministic cash dividends, $\mathcal D_t$ denotes the corresponding
+cash-dividend-adjusted calibration operator; \eqref{eq:lv-dupire} is not
+intended to replace that construction at dividend dates.
+
+\paragraph{Exogenous surface dynamics.}
+For a spot perturbation $s\mapsto s+\varepsilon$, let
+\begin{equation}
+ \Sigma_\varepsilon=\mathcal M_\varepsilon[\Sigma],
+ \qquad \mathcal M_\varepsilon=V_\varepsilon\circ H_\varepsilon,
+ \qquad \mathcal M_0=\mathrm{Id},
+ \label{eq:lv-surface-map}
+\end{equation}
+where $H_\varepsilon$ and $V_\varepsilon$ denote the horizontal and vertical
+surface transformations respectively. The notation represents the prescribed
+restriking and volatility-level adjustment, which may combine sticky-strike
+and sticky-delta behaviour. The order of composition is a notational
+convention here and must match the implementation for finite shocks.
+Define the exogenous infinitesimal response, at fixed $(T,K)$, by
+\begin{equation}
+ \chi^{\mathrm{ext}}(T,K)=
+ \left.\frac{d}{d\varepsilon}\Sigma_\varepsilon(T,K)\right|_{\varepsilon=0}.
+ \label{eq:lv-external-response}
+\end{equation}
+If both transformations are differentiable and individually reduce to the
+identity at zero shock, then $\chi^{\mathrm{ext}}=\chi_H+\chi_V$, where
+$\chi_H$ and $\chi_V$ are their respective first-order responses evaluated
+at the original surface. This is a first-order identity and does not imply
+that the transformations commute for finite shocks.
+
+\paragraph{Classical versus reported delta.}
+The classical local-volatility delta is the partial derivative
+\begin{equation}
+ \Delta^{\mathrm{LV}}=\partial_s\mathcal P(t,s;a),
+ \label{eq:lv-classical-delta}
+\end{equation}
+where the function $a(u,x)$ is held fixed, not its value along the underlying
+trajectory. The reported delta instead incorporates a full recalibration,
+\begin{equation}
+ a_\varepsilon=\mathcal D_t(s+\varepsilon,\Sigma_\varepsilon),\qquad
+ \Delta^{\mathrm{rep}}=
+ \left.\frac{d}{d\varepsilon}\mathcal P(t,s+\varepsilon;a_\varepsilon)
+ \right|_{\varepsilon=0}.
+ \label{eq:lv-reported-delta}
+\end{equation}
+A central bump-and-reprice approximation, for example, is
+\begin{equation}
+ \Delta_h^{\mathrm{rep}}=
+ \frac{\mathcal P(t,s+h;a_h)-\mathcal P(t,s-h;a_{-h})}{2h}.
+\end{equation}
+The actual finite-difference convention and numerical calibration settings
+are implementation-specific. By the chain rule,
+\begin{align}
+ \Delta^{\mathrm{rep}}&=\Delta^{\mathrm{LV}}+D_a\mathcal P[\dot a],
+ \label{eq:lv-chain-rule}\\
+ \dot a&=\partial_s\mathcal D_t+D_\Sigma\mathcal D_t[\chi^{\mathrm{ext}}].
+ \label{eq:lv-calibration-derivative}
+\end{align}
+All derivatives are evaluated at the unperturbed market state. The explicit
+spot dependence of $\mathcal D_t$ is important: freezing implied volatility
+at fixed strikes does not generally freeze the local-volatility coefficient.
+
+\paragraph{Endogenous smile dynamics and surface vega.}
+Let $\Sigma_\varepsilon^{\mathrm{LV}}$ be the implied-volatility surface
+obtained by repricing the vanilla options under the original coefficient
+$a$ with initial spot $s+\varepsilon$. Define
+\begin{equation}
+ \chi^{\mathrm{LV}}=
+ \left.\frac{d}{d\varepsilon}\Sigma_\varepsilon^{\mathrm{LV}}
+ \right|_{\varepsilon=0}.
+\end{equation}
+Under exact, unique calibration,
+$\mathcal D_t(s+\varepsilon,\Sigma_\varepsilon^{\mathrm{LV}})=a$,
+so that $\partial_s\mathcal D_t+D_\Sigma\mathcal D_t[\chi^{\mathrm{LV}}]=0$.
+Introducing the surface-vega functional
+\begin{equation}
+ \mathscr V[\eta]:=D_\Sigma P[\eta]
+ =D_a\mathcal P\big[D_\Sigma\mathcal D_t[\eta]\big],
+ \label{eq:lv-surface-vega}
+\end{equation}
+we obtain the fundamental identity
+\begin{equation}
+ \boxed{\Delta^{\mathrm{rep}}-\Delta^{\mathrm{LV}}
+ =\mathscr V[\chi^{\mathrm{ext}}-\chi^{\mathrm{LV}}].}
+ \label{eq:lv-delta-gap}
+\end{equation}
+Equivalently, with $\Delta^{\mathrm{SS}}:=\partial_s P(t,s,\Sigma)$
+denoting the recalibrated sticky-strike delta,
+\begin{align}
+ \Delta^{\mathrm{LV}}&=\Delta^{\mathrm{SS}}+\mathscr V[\chi^{\mathrm{LV}}],\\
+ \Delta^{\mathrm{rep}}&=\Delta^{\mathrm{SS}}+\mathscr V[\chi^{\mathrm{ext}}].
+ \label{eq:lv-delta-ss}
+\end{align}
+The adjustment in \eqref{eq:lv-delta-gap} replaces the endogenous smile
+response by the externally prescribed response. For a European vanilla
+option, exact calibration reduces this identity to
+\begin{equation}
+ \Delta^{\mathrm{rep}}=\Delta^{\mathrm{BS}}+\mathcal V^{\mathrm{BS}}\chi^{\mathrm{ext}}(T,K),
+ \qquad
+ \Delta^{\mathrm{LV}}=\Delta^{\mathrm{BS}}+\mathcal V^{\mathrm{BS}}\chi^{\mathrm{LV}}(T,K),
+ \label{eq:lv-vanilla-delta}
+\end{equation}
+where the Black--Scholes Greeks are evaluated at the option's prevailing
+implied volatility. For an exotic option the adjustment generally depends
+on the entire surface via \eqref{eq:lv-surface-vega}. In particular, for a
+European payoff, differentiation of the backward pricing equation gives
+\begin{equation}
+ D_a\mathcal P[\dot a]=\frac12\mathbb E_{t,s}^{\mathbb Q,a}\left[
+ \int_t^{T_*}e^{-\int_t^u r_v\,dv}
+ X_u^2\Gamma(u,X_u)\dot a(u,X_u)\,du\right],
+ \label{eq:lv-gamma-kernel}
+\end{equation}
+where $\Gamma$ is the frozen-coefficient gamma. The recalibration adjustment
+thus reflects the derivative's exposure to future local-variance changes.
+
+\subsection{Classical delta vs reported delta for hedging under a dynamically recalibrated pricing framework}
+\label{sec:lv-recalibrated-hedging}
+
+The classical delta is the replicating hedge ratio in the theoretical
+frictionless local-volatility model with a fixed deterministic coefficient.
+However, in the trading framework the model is recalibrated to prevailing
+market conditions. At each valuation date $t$, the coefficient
+$a_t(u,x)=\mathcal D_t(S_t,\Sigma_t)(u,x)$ is deterministic conditional on
+current inputs but evolves randomly across valuation dates. The marked
+price is $P_t=P(t,S_t,\Sigma_t)$. Repeated static calibration does not by
+itself define an arbitrage-free joint dynamical model of spot and option
+prices. In particular, the externally prescribed bump rule specifies a
+sensitivity direction, not the full stochastic evolution of the surface.
+
+\paragraph{Spot-correlated surface movements.}
+For mathematical precision, represent the fitted surface in a common
+finite-dimensional coordinate system by $Y_t\in\mathbb R^n$. Let
+$\nu_t=\nabla_y P(t,S_t,Y_t)$ be the vector of surface sensitivities and
+$\chi_t^{\mathrm{ext}},\chi_t^{\mathrm{LV}}$ the response vectors in these
+same coordinates. Assume continuous semimartingale dynamics with strictly
+positive instantaneous spot variance and absolutely continuous quadratic
+covariations. Under the physical measure, write
+\begin{equation}
+ dS_t=\mu_t S_t\,dt+dM_t^S,\qquad
+ dY_t=b_t\,dt+\chi_t^{\mathrm{mkt}}dM_t^S+dM_t^\perp,
+ \label{eq:lv-market-dynamics}
+\end{equation}
+where $d[M^\perp,S]_t=0$ componentwise, and
+\begin{equation}
+ \chi_t^{\mathrm{mkt}}=\frac{d[Y,S]_t}{d[S]_t}.
+ \label{eq:lv-market-response}
+\end{equation}
+The ratio denotes the vector of Radon--Nikodym derivatives with respect to
+spot quadratic variation. It is the instantaneous regression coefficient
+of surface movements on spot movements, not a statement that all surface
+movements are determined by the spot. Additional stochastic valuation
+inputs, if material, must also be included in the regression decomposition.
+
+For a long derivative and a short position of $h_t$ units of the underlying,
+the self-financing excess gain, after dividend income and financing, is
+\begin{equation}
+ dG_t^h=dP_t-h_t(dS_t+q_tS_t\,dt)-r_t(P_t-h_tS_t)\,dt.
+\end{equation}
+By It\^o's formula, its local martingale component is
+\begin{equation}
+ d(G_t^h)^M=(\Delta_t^{\mathrm{SS}}+\nu_t^\top\chi_t^{\mathrm{mkt}}-h_t)dM_t^S
+ +\nu_t^\top dM_t^\perp.
+ \label{eq:lv-hedge-martingale}
+\end{equation}
+Consequently, the instantaneous minimum-variance spot hedge for this
+common marked price process is
+\begin{equation}
+ \boxed{\Delta_t^*=\frac{d[P,S]_t}{d[S]_t}
+ =\Delta_t^{\mathrm{SS}}+\nu_t^\top\chi_t^{\mathrm{mkt}}.}
+ \label{eq:lv-mv-delta}
+\end{equation}
+This is a local variance-minimising result, not a global replication or
+finite-horizon optimality result. The reported delta (sometimes referred to
+as a shadow delta) satisfies
+\begin{equation}
+ \boxed{\Delta_t^*-\Delta_t^{\mathrm{rep}}
+ =\nu_t^\top(\chi_t^{\mathrm{mkt}}-\chi_t^{\mathrm{ext}}).}
+ \label{eq:lv-shadow-residual}
+\end{equation}
+It therefore neutralises the spot-correlated martingale exposure when the
+prescribed surface response is correct, or more generally when the response
+error is orthogonal to the product's surface sensitivity. Orthogonal
+volatility risk can remain even in this case.
+
+\paragraph{Comparison of instantaneous hedging variance.}
+By orthogonality, for any predictable spot hedge $h$,
+\begin{equation}
+ d[G^h]_t=(h_t-\Delta_t^*)^2d[S]_t+\nu_t^\top d[M^\perp]_t\nu_t.
+ \label{eq:lv-variance-decomp}
+\end{equation}
+In particular, the difference between the reported-delta and classical-delta
+hedges, both evaluated against the same dynamically recalibrated mark, is
+\begin{align}
+ d[G^{\mathrm{rep}}]_t-d[G^{\mathrm{LV}}]_t
+ =\Big(&[\nu_t^\top(\chi_t^{\mathrm{mkt}}-\chi_t^{\mathrm{ext}})]^2\notag\\
+ &-[\nu_t^\top(\chi_t^{\mathrm{mkt}}-\chi_t^{\mathrm{LV}})]^2\Big)d[S]_t.
+ \label{eq:lv-variance-comparison}
+\end{align}
+The reported delta is preferable in this instantaneous variance sense if
+and only if the first squared projection is smaller than the second.
+Accordingly, the theoretical replicating property of the classical delta is
+not sufficient to establish its superiority under repeated recalibration;
+conversely, the reported delta is not guaranteed to improve the hedge.
+
+\paragraph{Carry P\&L.}
+For completeness, let $U(t,s,z)$ be the fixed-coefficient pricing function
+in a smooth finite-dimensional parametrisation $a(u,x;z)$ of local variance,
+and let $Z_t$ denote its recalibrated parameters. Suppose $U$ satisfies the
+local-volatility pricing PDE for each fixed $z$, and define
+$a_t^{\mathrm{real}}=d[S]_t/(S_t^2dt)$. Then, between dividend events,
+\begin{align}
+ dG_t^h={}&(U_s-h_t)\{dS_t-(r_t-q_t)S_tdt\}\notag\\
+ &+\tfrac12 S_t^2U_{ss}(a_t^{\mathrm{real}}-a_t(t,S_t))dt
+ +\nabla_z U^\top dZ_t\notag\\
+ &+\sum_i U_{sz_i}\,d[S,Z^i]_t
+ +\tfrac12\sum_{i,j}U_{z_i z_j}\,d[Z^i,Z^j]_t.
+ \label{eq:lv-carry-pnl}
+\end{align}
+Here $a_t(t,S_t)=a(t,S_t;Z_t)$ and the derivatives are evaluated at the
+current marked state. The reported delta addresses the spot-correlated
+part of the first-order recalibration risk. It does not in general remove
+variance-mismatch carry, volatility drift, orthogonal volatility risk, or
+mixed and second-order calibration effects. Discrete rebalancing, jumps,
+cash-dividend events and transaction costs introduce further effects beyond
+this continuous-time decomposition.
+
+\subsection{Model limitation (formalization of the EQD-Quants answer)}
+\label{sec:lv-model-limitation}
+
+\paragraph{Scope of the limitation.}
+The documented limitation concerns the possibility that local volatility
+may underperform Black--Scholes in delta hedging. The empirical results of
+\cite{DumasFlemingWhaley1998} and the structural analysis of
+\cite{HaganEtAl2002} motivate this concern. Nevertheless, the original
+statement does not distinguish the classical local-volatility hedge from
+the sensitivity actually reported by the implementation. The latter is
+computed by the composition of surface transformation, Dupire recalibration
+and repricing, as in \eqref{eq:lv-reported-delta}. In view of
+\eqref{eq:lv-delta-gap}, the endogenous smile response criticised in the
+literature is not necessarily inherited by the reported hedge ratio.
+The relevant limitation should therefore be reformulated as follows:
+\begin{quote}
+ The externally prescribed spot--implied-volatility response may differ from
+ the response observed in the market. Through the recalibration procedure,
+ this discrepancy may generate inappropriate hedge sensitivities and
+ adversely affect hedging performance relative to alternative workflows.
+ Its materiality depends on the accuracy of the prescribed response, the
+ products' residual surface exposures and the actual hedging arrangements.
+\end{quote}
+This reformulation qualifies, rather than dismisses, the original concern.
+
+\paragraph{Comparison with Black--Scholes.}
+For a European vanilla option with nonzero vega, a classical Black--Scholes
+hedge corresponds to a zero implied-volatility response at fixed strike.
+From \eqref{eq:lv-vanilla-delta} and \eqref{eq:lv-variance-decomp}, the
+classical local-volatility hedge has greater instantaneous residual
+variance than the classical Black--Scholes hedge precisely when
+\begin{equation}
+ |\chi^{\mathrm{mkt}}-\chi^{\mathrm{LV}}|^2>|\chi^{\mathrm{mkt}}|^2.
+\end{equation}
+This includes, for instance, a nonzero endogenous response of opposite
+sign to the market response. In contrast, the reported local-volatility
+hedge improves upon a Black--Scholes hedge equipped with its own external
+response $\chi^{\mathrm{BS,ext}}$ if and only if
+\begin{equation}
+ |\chi^{\mathrm{mkt}}-\chi^{\mathrm{ext}}|^2
+ <|\chi^{\mathrm{mkt}}-\chi^{\mathrm{BS,ext}}|^2.
+ \label{eq:lv-bs-comparison}
+\end{equation}
+These are comparisons of spot-only hedges for the same market mark, not
+comparisons of complete finite-horizon P\&L distributions. For exotic
+claims, if the alternative pricing engine generates a different valuation
+functional, its hedge must be assessed relative to the same marked price
+process; \eqref{eq:lv-bs-comparison} cannot be extrapolated directly.
+
+A theoretical Black--Scholes model has constant volatility and no intrinsic
+smile dynamics. A practical Black--Scholes workflow may nevertheless use
+strike- and maturity-dependent implied volatilities and external smile
+updates. A parallel volatility shift is a possible restriction of such a
+workflow, not an implication of the Black--Scholes model. Indeed, for vanilla
+options, exact Dupire calibration and a smile-based Black--Scholes workflow
+using the same surface and the same spot-induced transformation produce
+identical reported deltas. Thus, any difference in vanilla hedging
+performance under these assumptions arises from the update rule or other
+implementation choices, not from Dupire calibration itself.
+
+For products sensitive to several regions of the surface, the
+local-volatility framework provides a mechanism to propagate heterogeneous
+surface movements into a common diffusion calibrated to vanilla prices.
+For instance, a portfolio with bucket vegas $(\nu,-\nu)$ has zero parallel
+vega but a spot-induced volatility adjustment equal to
+$\nu(\chi^{\mathrm{ext}}_1-\chi^{\mathrm{ext}}_2)$, which need not vanish.
+The richer representation of surface deformation is a structural advantage
+relative to a single-volatility or parallel-shift benchmark, but it is not
+in itself evidence of superior predictive or hedging performance.
+
+\paragraph{Portfolio convexity and volatility-risk mitigation.}
+Consider a book with value $P_t$ and a hedge in $m$ liquid vanilla options
+with market prices $C_t^j$ and predictable holdings $-n_t^j$. The risky
+option positions have residual surface exposure
+\begin{equation}
+ \nu_t^\Pi=\nu_t^P-\sum_{j=1}^m n_t^j\nu_t^{C^j}.
+\end{equation}
+Holding these positions fixed for the instantaneous risk calculation, the
+spot-driven error under the reported delta hedge is
+\begin{equation}
+ E_t^\Pi=(\nu_t^\Pi)^\top(\chi_t^{\mathrm{mkt}}-\chi_t^{\mathrm{ext}}),
+ \qquad
+ |E_t^\Pi|\leq\|\nu_t^\Pi\|_2\|\chi_t^{\mathrm{mkt}}-\chi_t^{\mathrm{ext}}\|_2.
+ \label{eq:lv-portfolio-bound}
+\end{equation}
+The bound is expressed in a consistent, fixed surface-coordinate system.
+It formalises the mitigating role of bucket-vega hedging: reducing residual
+surface exposures can reduce sensitivity to misspecified spot--volatility
+coupling. Reducing frozen-coefficient gamma likewise reduces the
+variance-mismatch term in \eqref{eq:lv-carry-pnl}, all else equal. Aggregate
+vega neutrality is not sufficient to ensure neutrality to arbitrary smile
+deformations, and vega alone does not determine expected carry P\&L.
+
+Calibration to the observed vanilla surface provides cross-sectional
+consistency between the model prices of vanilla hedging instruments and
+their market prices. This is an important feature for the risk management
+of exotic products, but it does not imply correct future joint dynamics
+or guarantee effective hedging.
+
+\paragraph{Materiality assessment.}
+The excess instantaneous quadratic variation attributable to the choice of
+reported delta rather than the minimum-variance spot hedge is
+$(E_t^\Pi)^2d[S]_t$. An exposure-weighted measure over a horizon $[0,L]$ is
+therefore
+\begin{equation}
+ \mathcal E_L=\mathbb E^{\mathbb P}\left[\int_0^L
+ \left((\nu_t^\Pi)^\top(\chi_t^{\mathrm{mkt}}-\chi_t^{\mathrm{ext}})\right)^2
+ d[S]_t\right].
+ \label{eq:lv-materiality}
+\end{equation}
+It measures cumulative excess martingale risk (in squared monetary units),
+not total realised hedge loss. It is suitable for assessing the contribution
+of the prescribed surface response to the residual risk of a portfolio
+whose vanilla hedge positions are given.
+
+A quantitative assessment should complement this diagnostic by validating
+$H$ and $V$ against historical, out-of-sample spot-correlated surface moves,
+including stressed market conditions; applying observed response errors to
+representative residual portfolio bucket vegas; and comparing the realised
+hedging P\&L of the implemented local-volatility workflow with clearly
+specified Black--Scholes and classical local-volatility benchmarks. Such
+comparisons should use common marks, instruments and rebalancing dates,
+with consistent financing, transaction costs and product populations.
+Both spot-only hedging and the actual option-hedged portfolio should be
+considered. Measures of dispersion, tail losses and economic non-inferiority
+should be assessed against predefined materiality tolerances.
+
+In conclusion, there is no general theoretical ordering between the
+hedging performance of the implemented local-volatility framework and a
+Black--Scholes-based framework. The criticisms of classical local-volatility
+delta hedging cannot be transferred unchanged to the implemented shadow
+hedge. However, neither the use of an exogenous surface-update rule nor the
+quality of the initial calibration demonstrates immateriality. The
+reported satisfactory trading experience is qualitative evidence; a
+quantitative conclusion requires the above assessment on the actual
+implementation and portfolio.
+
+\subsection{References in the literature}
+\label{sec:lv-hedging-literature}
+
+The distinction between cross-sectional calibration and the specification
+of market dynamics is fundamental to the following strands of literature.
+\begin{itemize}
+ \item \textbf{Dupire (1994)} \cite{Dupire1994} establishes the local-volatility
+ construction consistent with the cross-section of European option prices.
+ Static calibration, as such, does not validate the resulting smile dynamics.
+ \item \textbf{Dumas, Fleming and Whaley (1998)} \cite{DumasFlemingWhaley1998}
+ evaluate deterministic-volatility functions on S\&P 500 options and find
+ that their predictive and hedging results do not improve on a benchmark
+ based on smoothed Black--Scholes implied volatilities. The evidence concerns
+ the specifications and hedging procedures tested, rather than the particular
+ external surface transformation used here.
+ \item \textbf{Hagan et al. (2002)} \cite{HaganEtAl2002} identify a structural
+ weakness of local-volatility smile dynamics: the model-generated smile
+ response to a forward movement may be opposite to the observed response.
+ Equation~\eqref{eq:lv-vanilla-delta} isolates the corresponding correction
+ to the classical delta and its replacement in the implemented hedge.
+ \item \textbf{Bergomi (2016)} \cite{Bergomi2016}, Chapter~2, and in particular
+ Section~2.7 (Delta and carry P\&L), discusses local volatility as a market
+ model, distinguishing sticky-strike and model-implied delta sensitivities
+ and analysing the carry P\&L of hedged positions. This is especially close
+ to the distinction between a calibrated pricing model and the practical
+ management of its volatility exposures developed above.
+ \item \textbf{Andersen and Piterbarg (2010)} \cite{AndersenPiterbarg2010},
+ Volume~III, discuss shadow delta hedging in the context of swaption smile
+ dynamics (see the index entry under volatility smile). In the present
+ equity setting, a corresponding interpretation is to distinguish the
+ dynamics used for pricing at a given calibration from the prescribed
+ market-input response used for hedging. Equations~\eqref{eq:lv-vanilla-delta}
+ and \eqref{eq:lv-shadow-residual} formalise this distinction for the
+ implemented Dupire recalibration: the resulting shadow delta need not be
+ a replicating hedge within the frozen-coefficient pricing model, but may
+ better reflect spot-correlated market volatility movements. This is an
+ application of the shadow-hedging perspective, not a claim that the
+ reference analyses this particular implementation.
+ \item \textbf{Cr\'epey (2004)} \cite{Crepey2004} studies the relative hedging
+ performance of Black--Scholes implied delta and local delta with daily
+ smile recalibration. This is directly relevant to the empirical comparison,
+ while daily recalibration of a frozen-coefficient delta should not be
+ confused with recalibration within the spot perturbation itself.
+ \item \textbf{Hull and White (2017)} \cite{HullWhite2017} develop empirical
+ minimum-variance delta adjustments taking account of the conditional
+ response of implied volatility to movements of the underlying. Their work
+ provides a complementary interpretation of \eqref{eq:lv-mv-delta} and
+ \eqref{eq:lv-shadow-residual} in the vanilla-option setting.
+\end{itemize}
+Taken together, these references motivate distinguishing the endogenous
+smile dynamics of a model from the dynamics used to compute hedge
+sensitivities and assessing the latter against market observations. They
+provide a theoretical and empirical basis for the proposed validation,
+not evidence of immateriality for the specific implementation considered
+in this report.
