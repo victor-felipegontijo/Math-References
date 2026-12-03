@@ -264,3 +264,30 @@ The scope of this evidence should not be overstated. It concerns one index over 
 The methodology retains the static calibration properties of local volatility and gives independent control over the assumed spot response used for risk sensitivities. Its effectiveness should be assessed against realised joint market moves and the residual smile exposure of the hedged portfolio, rather than against the internal replication properties of the frozen pricing model. In particular, a comparison of endogenous, prescribed and empirically estimated spot responses (including SSRs across maturities where the skew is material) provides a natural extension of the static calibration assessment. Hedging backtests should control for portfolio composition, rebalancing frequency and costs, and should separately assess the residual spot-orthogonal risk.
 
 The methodology neither introduces orthogonal volatility factors into the pricing diffusion nor changes the model-implied forward smiles or break-even covariance levels. The quality of the reported Delta remains dependent on the specification of the feeder rule. The rule is a conditional scenario prescription and not a dynamically arbitrage-free joint model; matching the first-order response does not establish replication or eliminate second-order, jump and discrete-rebalancing risks. No universal ranking between local-volatility and Black hedging follows: the relevant comparison is between complete hedging procedures, including successive valuations, the assumed smile response and the hedge instruments. Section~4.9.5 describes the forward-driven update rule used in the implementation.
+
+@article{dumas1998,
+ author={Dumas, Bernard and Fleming, Jeff and Whaley, Robert E.},
+ title={Implied Volatility Functions: Empirical Tests},
+ journal={Journal of Finance}, year={1998}, volume={53}, number={6}, pages={2059--2106}, doi={10.1111/0022-1082.00083}}
+@article{hagan2002,
+ author={Hagan, Patrick S. and Kumar, Deep and Lesniewski, Andrew S. and Woodward, Diana E.},
+ title={Managing Smile Risk}, journal={Wilmott Magazine}, year={2002}, pages={84--108}}
+@article{cont2002,
+ author={Cont, Rama and da Fonseca, Jos{\'e}}, title={Dynamics of Implied Volatility Surfaces}, journal={Quantitative Finance}, year={2002}, volume={2}, number={1}, pages={45--60}, doi={10.1088/1469-7688/2/1/304}}
+@article{ciliberti2009,
+ author={Ciliberti, Stefano and Bouchaud, Jean-Philippe and Potters, Marc}, title={Smile Dynamics: A Theory of the Implied Leverage Effect}, journal={Wilmott Journal}, year={2009}, volume={1}, number={2}, pages={87--94}, doi={10.1002/wilj.5}}
+@article{vargas2015,
+ author={Vargas, V. and Dao, T.-L. and Bouchaud, J.-P.}, title={Skew and Implied Leverage Effect: Smile Dynamics Revisited}, journal={International Journal of Theoretical and Applied Finance}, year={2015}, volume={18}, number={4}, pages={1550022}, url={https://arxiv.org/abs/1311.4078}}
+@article{bergomi2009,
+ author={Bergomi, Lorenzo}, title={Smile Dynamics IV}, journal={Risk}, year={2009}, month=dec, pages={94--100}, url={https://ssrn.com/abstract=1520443}}
+@book{bergomi2016,
+ author={Bergomi, Lorenzo}, title={Stochastic Volatility Modeling}, publisher={Chapman and Hall/CRC}, year={2016}}
+@article{friz2025,
+ author={Friz, Peter K. and Gatheral, Jim}, title={Computing the SSR}, journal={Quantitative Finance}, year={2025}, volume={25}, number={5}, pages={701--710}, doi={10.1080/14697688.2025.2486173}}
+@misc{fukasawa2026sv,
+ author={Fukasawa, Masaaki}, title={On the Skew Stickiness Ratio}, year={2026}, note={arXiv:2602.05241}, url={https://arxiv.org/abs/2602.05241}}
+@misc{fukasawa2026lv,
+ author={Fukasawa, Masaaki}, title={Short-Maturity Skew Stickiness Ratio under Local Volatility}, year={2026}, note={arXiv:2609.11586}, url={https://arxiv.org/abs/2609.11586}}
+@article{engelmann2009,
+ author={Engelmann, Bernd and Fengler, Matthias R. and Schwendner, Peter}, title={Hedging under Alternative Stickiness Assumptions: An Empirical Analysis for Barrier Options}, journal={Journal of Risk}, year={2009}, url={https://www.risk.net/journal-of-risk/2160998/hedging-under-alternative-stickiness-assumptions-an-empirical-analysis-for-barrier-options}}
+
